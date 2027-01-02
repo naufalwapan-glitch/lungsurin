@@ -21,15 +21,12 @@ class ItemController extends Controller {
     private function form(Item $item) { return view('items.form', ['item'=>$item,'categories'=>Category::all()]); }
     public function store(Request $r) {
         $item = $r->user()->items()->create($this->data($r, true));
-        $r->user()->update(['whatsapp'=>$r->whatsapp]);
         return redirect()->route('items.show',$item)->with('ok','Barang ditambahkan.');
     }
     public function update(Request $r, Item $item) {
         Gate::authorize('manage',$item);
         $old = $item->photo;
         $item->update($this->data($r, false));
-        // Nomor WA milik pemilik barang, juga saat admin yang mengubah.
-        $item->user->update(['whatsapp'=>$r->whatsapp]);
         if ($item->wasChanged('photo')) Storage::disk('public')->delete($old);
         return redirect()->route('items.show',$item)->with('ok','Barang diperbarui.');
     }
@@ -49,14 +46,13 @@ class ItemController extends Controller {
         return Storage::disk('public')->download($item->photo);
     }
     private function data(Request $r, bool $new): array {
-        $d = $r->validate(['whatsapp'=>['required','regex:/^(0|62)8[0-9]{7,12}$/'],'category_id'=>'required|exists:categories,id','name'=>'required|max:100',
+        $d = $r->validate(['category_id'=>'required|exists:categories,id','name'=>'required|max:100',
             'description'=>'required|max:1000','condition'=>'required|in:Seperti baru,Baik,Perlu perbaikan',
             'location'=>'required|max:150','photo'=>($new?'required':'nullable').'|image|mimes:jpg,jpeg,png,webp|max:2048']);
         // Anti-NSFW: periksa teks dan foto SEBELUM disimpan.
         app(ContentModerator::class)->check(
             implode("\n", [$d['name'], $d['description'], $d['location']]),
             $r->file('photo'));
-        unset($d['whatsapp']); // disimpan di data user, bukan di barang
         if ($r->hasFile('photo')) $d['photo'] = $r->file('photo')->store('items','public');
         return $d;
     }
