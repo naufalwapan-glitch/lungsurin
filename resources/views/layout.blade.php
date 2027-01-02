@@ -1,14 +1,15 @@
-<!doctype html>
+=<!doctype html>
 <html lang="id">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>LungsurIn</title>@vite('resources/js/app.js')
+    <title>LungsurIn</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600&display=swap">@vite('resources/js/app.js')
 </head>
 
-<body class="bg-light">
-    <nav class="navbar navbar-dark bg-success mb-4">
+<body>
+    <nav class="navbar navbar-dark site-nav mb-4">
         <div class="container"><a class="navbar-brand" href="/">LungsurIn</a>
             <div class="d-flex gap-2">
                 @auth
