@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 class AuthController extends Controller {
     public function register(Request $r) {
         $data = $r->validate(['name'=>'required|max:100','email'=>'required|email|unique:users',
-            'whatsapp'=>['required','regex:/^(0|62)8[0-9]{7,12}$/'],'password'=>'required|min:8|confirmed']);
+            'password'=>'required|min:8|confirmed']);
         Auth::login(User::create($data));
         $r->session()->regenerate();
         return redirect()->route('home');
